@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AnKA GLC — Mantar Kontrol</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#060d08;
+  --bg-card:#0d1f12;
+  --bg-card2:#111f16;
+  --accent:#22c55e;
+  --accent2:#16a34a;
+  --accent-dim:rgba(34,197,94,0.13);
+  --teal:#14b8a6;
+  --teal-dim:rgba(20,184,166,0.13);
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --text:#e8f5ea;
+  --muted:#5a7a62;
+  --border:rgba(34,197,94,0.11);
+  --border-active:rgba(34,197,94,0.32);
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  min-height:100vh;
+  max-width:430px;
+  margin:0 auto;
+  padding-bottom:90px;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+.hdr{
+  padding:18px 20px 14px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;
+  background:rgba(6,13,8,0.95);
+  z-index:100;
+  backdrop-filter:blur(12px);
+}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.logo-badge{
+  font-size:10px;font-weight:700;letter-spacing:3px;
+  color:var(--accent);
+  background:var(--accent-dim);
+  border:1px solid var(--border-active);
+  padding:4px 10px;border-radius:6px;
+}
+.live-dot{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--muted);
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent);
+  animation:glow 2s infinite;
+}
+@keyframes glow{
+  0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,0.5);}
+  50%{box-shadow:0 0 0 5px rgba(34,197,94,0);}
+}
+.hdr-title{font-size:21px;font-weight:700;letter-spacing:-0.3px;}
+.hdr-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* CONTENT */
+.pg{padding:20px;}
+
+/* SECTION LABEL */
+.sec{
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:12px;margin-top:26px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec:first-child{margin-top:0;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* SENSOR GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+
+.sc{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:15px;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s;
+}
+.sc::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent) 50%,transparent);
+  opacity:0;transition:opacity 0.4s;
+}
+.sc.active{border-color:rgba(34,197,94,0.25);}
+.sc.active::after{opacity:1;}
+.sc.wide{grid-column:span 2;}
+.sc.teal-glow::after{background:linear-gradient(90deg,transparent,var(--teal) 50%,transparent);}
+.sc.teal-glow{border-color:rgba(20,184,166,0.22);}
+
+.sc-lbl{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:0.4px;margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.sc-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:34px;font-weight:600;line-height:1;
+  animation:popIn 0.5s ease both;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+.sc-unit{font-size:13px;color:var(--muted);margin-left:2px;}
+.sc-bar{margin-top:11px;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.sc-fill{height:100%;border-radius:2px;background:var(--accent);transition:width 1.2s ease;}
+.sc-fill.t{background:var(--teal);}
+
+/* HUMIDITY WIDE */
+.hum-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;}
+.hum-right{text-align:right;}
+.hum-range{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin-top:2px;}
+.hum-track{height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;}
+.hum-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--teal),#06b6d4);transition:width 1.5s ease;}
+
+/* CO2 WIDE */
+.co2-wrap{display:flex;align-items:center;gap:18px;}
+.co2-ring{position:relative;width:82px;height:82px;flex-shrink:0;}
+.co2-ring svg{width:82px;height:82px;transform:rotate(-90deg);}
+.co2-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);text-align:center;
+}
+.co2-num{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--teal);line-height:1;}
+.co2-unit{font-size:9px;color:var(--muted);margin-top:1px;}
+.co2-info{}
+.co2-name{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px;}
+.co2-status{font-size:20px;font-weight:700;margin-bottom:6px;}
+.co2-hint{font-size:10px;color:var(--muted);line-height:1.5;}
+
+/* CONTROLS */
+.clist{display:flex;flex-direction:column;gap:10px;}
+.cc{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:border-color 0.3s, background 0.3s;
+}
+.cc.on{border-color:var(--border-active);background:rgba(34,197,94,0.04);}
+.cc-left{display:flex;align-items:center;gap:12px;}
+.cc-ico{
+  width:42px;height:42px;border-radius:12px;
+  background:var(--accent-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;
+  transition:background 0.3s;
+}
+.cc.on .cc-ico{background:rgba(34,197,94,0.18);}
+.cc-name{font-size:15px;font-weight:600;}
+.cc-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.cc.on .cc-meta{color:var(--accent);}
+
+/* TOGGLE */
+.tog-wrap{display:flex;align-items:center;gap:8px;}
+.tog-lbl{font-size:11px;font-weight:700;color:var(--muted);min-width:24px;text-align:right;}
+.tog-lbl.on{color:var(--accent);}
+.tog{position:relative;width:50px;height:28px;}
+.tog input{opacity:0;width:0;height:0;position:absolute;}
+.tog-sl{
+  position:absolute;inset:0;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:14px;cursor:pointer;
+  transition:background 0.3s;
+}
+.tog-sl::before{
+  content:'';position:absolute;left:4px;top:4px;
+  width:18px;height:18px;border-radius:50%;
+  background:#3a5040;
+  transition:all 0.3s cubic-bezier(0.68,-0.55,0.265,1.55);
+}
+.tog input:checked + .tog-sl{background:var(--accent2);border-color:var(--accent);}
+.tog input:checked + .tog-sl::before{transform:translateX(22px);background:#fff;}
+
+/* SCHEDULE */
+.scard{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+.scard-hdr{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.scard-hdr-l{display:flex;align-items:center;gap:11px;}
+.scard-ico{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--teal-dim);
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+}
+.scard-title{font-size:14px;font-weight:700;}
+.scard-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.add-btn{
+  width:34px;height:34px;border-radius:9px;
+  background:var(--accent-dim);
+  border:1px solid var(--border-active);
+  color:var(--accent);font-size:22px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background 0.2s;line-height:1;
+}
+.add-btn:active{background:rgba(34,197,94,0.22);}
+.slist{padding:6px 0;}
+.si{
+  padding:12px 16px;
+  display:flex;align-items:center;gap:11px;
+  border-bottom:1px solid var(--border);
+  transition:background 0.2s;
+}
+.si:last-child{border-bottom:none;}
+.si-badge{
+  font-size:10px;font-weight:700;
+  padding:3px 9px;border-radius:6px;
+  background:var(--accent-dim);color:var(--accent);
+  white-space:nowrap;flex-shrink:0;
+}
+.si-badge.t{background:var(--teal-dim);color:var(--teal);}
+.si-times{flex:1;}
+.si-time-row{display:flex;align-items:center;gap:5px;margin-bottom:3px;}
+.t-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+.t-arr{font-size:11px;color:var(--muted);}
+.si-days{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;}
+.dpill{
+  font-size:9px;font-weight:700;padding:2px 5px;
+  border-radius:4px;background:rgba(255,255,255,0.04);color:var(--muted);
+}
+.dpill.a{background:var(--accent-dim);color:var(--accent);}
+.dpill.ta{background:var(--teal-dim);color:var(--teal);}
+.del-btn{
+  background:none;border:none;color:rgba(239,68,68,0.35);
+  font-size:15px;cursor:pointer;padding:4px;border-radius:6px;
+  transition:color 0.2s,background 0.2s;flex-shrink:0;
+}
+.del-btn:hover{color:var(--red);background:rgba(239,68,68,0.1);}
+
+/* MODAL */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.72);
+  z-index:300;display:none;
+  align-items:flex-end;justify-content:center;
+}
+.overlay.open{display:flex;animation:oFade 0.2s ease;}
+@keyframes oFade{from{opacity:0;}to{opacity:1;}}
+.modal{
+  background:#0c1f10;
+  border-radius:22px 22px 0 0;
+  padding:22px 20px 44px;
+  width:100%;max-width:430px;
+  border-top:1px solid var(--border-active);
+  animation:mUp 0.32s cubic-bezier(0.34,1.4,0.64,1);
+}
+@keyframes mUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.m-handle{width:38px;height:4px;background:rgba(255,255,255,0.12);border-radius:2px;margin:0 auto 20px;}
+.m-title{font-size:19px;font-weight:700;margin-bottom:20px;}
+.fg{margin-bottom:15px;}
+.fl{
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:7px;display:block;
+}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.frow-label{font-size:11px;color:var(--muted);margin-bottom:5px;}
+.fi{
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px 10px;
+  color:var(--text);
+  font-family:'JetBrains Mono',monospace;
+  font-size:22px;font-weight:700;
+  width:100%;text-align:center;outline:none;
+  transition:border-color 0.2s;
+  -webkit-appearance:none;
+}
+.fi:focus{border-color:var(--accent);}
+.fsel{
+  background:var(--bg-card2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px 14px;
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:14px;width:100%;outline:none;cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color 0.2s;
+}
+.fsel:focus{border-color:var(--accent);}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.dbtn{
+  aspect-ratio:1;border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-card2);
+  color:var(--muted);font-size:10px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;
+}
+.dbtn.sel{background:var(--accent2);border-color:var(--accent);color:#fff;}
+.save-btn{
+  width:100%;padding:15px;border-radius:14px;
+  background:var(--accent2);border:none;
+  color:#fff;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;margin-top:18px;
+  transition:background 0.2s,transform 0.1s;
+}
+.save-btn:active{transform:scale(0.98);background:#15803d;}
+
+/* BOTTOM NAV */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(6,13,8,0.96);
+  border-top:1px solid var(--border);
+  padding:10px 10px 26px;
+  display:flex;justify-content:space-around;
+  backdrop-filter:blur(16px);z-index:200;
+}
+.ni{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:6px 14px;border-radius:12px;
+  transition:background 0.2s;
+}
+.ni.active{background:var(--accent-dim);}
+.ni-ico{font-size:21px;}
+.ni-lbl{font-size:10px;font-weight:600;color:var(--muted);}
+.ni.active .ni-lbl{color:var(--accent);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#0d2713;border:1px solid var(--accent);
+  color:var(--accent);padding:10px 20px;border-radius:10px;
+  font-size:13px;font-weight:600;
+  opacity:0;transition:all 0.3s;z-index:500;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* TIMER PANEL */
+.tpanel{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:10px;}
+.tpanel-hdr{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;}
+.tpanel-ico{width:38px;height:38px;border-radius:11px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.tpanel-body{padding:16px;}
+.trow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.tlbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block;}
+.tnum{background:var(--bg-card2);border:1px solid var(--border);border-radius:12px;padding:12px 10px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;width:100%;text-align:center;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+.tnum:focus{border-color:var(--accent);}
+.tsub{font-size:10px;color:var(--muted);text-align:center;margin-top:4px;}
+.send-btn{width:100%;padding:14px;border-radius:14px;background:var(--accent2);border:none;color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s,transform 0.1s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.send-btn:active{transform:scale(0.98);background:#15803d;}
+.mqtt-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--border);}
+.mqtt-dot{width:7px;height:7px;border-radius:50%;background:var(--red);}
+.mqtt-dot.ok{background:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <span class="logo-badge">AnKA GLC</span>
+    <div class="live-dot"><span>Canlı</span><span class="dot"></span></div>
+  </div>
+  <div class="hdr-title">🍄 Mantar Odası</div>
+  <div class="hdr-sub" id="clock-sub">MiRDEV Otomasyon · yükleniyor…</div>
+</div>
+
+<div class="pg">
+
+  <!-- SENSORS -->
+  <div class="sec">Sensörler</div>
+  <div class="sgrid">
+
+    <div class="sc active">
+      <div class="sc-lbl">🌡 Sıcaklık 1</div>
+      <div><span class="sc-val" id="t1">18.8</span><span class="sc-unit">°C</span></div>
+      <div class="sc-bar"><div class="sc-fill" id="tb1" style="width:47%"></div></div>
+    </div>
+
+    <div class="sc active">
+      <div class="sc-lbl">🌡 Sıcaklık 2</div>
+      <div><span class="sc-val" id="t2">10.3</span><span class="sc-unit">°C</span></div>
+      <div class="sc-bar"><div class="sc-fill" id="tb2" style="width:26%"></div></div>
+    </div>
+
+    <div class="sc teal-glow wide">
+      <div class="hum-row">
+        <div>
+          <div class="sc-lbl">💧 Nem Oranı</div>
+          <div><span class="sc-val" id="hum" style="color:var(--teal)">82</span><span class="sc-unit">%</span></div>
+        </div>
+        <div class="hum-right">
+          <div style="font-size:11px;color:var(--muted);">İdeal Aralık</div>
+          <div class="hum-range">80 – 90 %</div>
+        </div>
+      </div>
+      <div class="hum-track"><div class="hum-fill" id="hfill" style="width:82%"></div></div>
+    </div>
+
+    <div class="sc wide">
+      <div class="co2-wrap">
+        <div class="co2-ring">
+          <svg viewBox="0 0 82 82">
+            <circle cx="41" cy="41" r="33" fill="none" stroke="rgba(20,184,166,0.1)" stroke-width="6"/>
+            <circle id="co2arc" cx="41" cy="41" r="33" fill="none" stroke="var(--teal)" stroke-width="6"
+              stroke-dasharray="207" stroke-dashoffset="166" stroke-linecap="round" style="transition:stroke-dashoffset 1.2s ease"/>
+          </svg>
+          <div class="co2-center">
+            <div class="co2-num" id="co2n">412</div>
+            <div class="co2-unit">ppm</div>
+          </div>
+        </div>
+        <div class="co2-info">
+          <div class="co2-name">CO₂ / HAVA KALİTESİ</div>
+          <div class="co2-status" id="co2s" style="color:var(--teal)">İyi ✓</div>
+          <div class="co2-hint">Normal: 350 – 800 ppm<br>Mantar için: &lt; 1000 ppm</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="sec">Kontroller</div>
+  <div class="clist">
+    <div class="cc" id="c-fan1">
+      <div class="cc-left">
+        <div class="cc-ico">💨</div>
+        <div><div class="cc-name">Fan 1</div><div class="cc-meta" id="m-fan1">Pasif</div></div>
+      </div>
+      <div class="tog-wrap">
+        <span class="tog-lbl" id="l-fan1">OFF</span>
+        <label class="tog"><input type="checkbox" onchange="tog(this,'fan1')"><span class="tog-sl"></span></label>
+      </div>
+    </div>
+    <div class="cc" id="c-fan2">
+      <div class="cc-left">
+        <div class="cc-ico">💨</div>
+        <div><div class="cc-name">Fan 2</div><div class="cc-meta" id="m-fan2">Pasif</div></div>
+      </div>
+      <div class="tog-wrap">
+        <span class="tog-lbl" id="l-fan2">OFF</span>
+        <label class="tog"><input type="checkbox" onchange="tog(this,'fan2')"><span class="tog-sl"></span></label>
+      </div>
+    </div>
+    <div class="cc on" id="c-nem1">
+      <div class="cc-left">
+        <div class="cc-ico">🌊</div>
+        <div><div class="cc-name">Nemlendirici 1</div><div class="cc-meta" id="m-nem1">Aktif</div></div>
+      </div>
+      <div class="tog-wrap">
+        <span class="tog-lbl on" id="l-nem1">ON</span>
+        <label class="tog"><input type="checkbox" checked onchange="tog(this,'nem1')"><span class="tog-sl"></span></label>
+      </div>
+    </div>
+    <div class="cc on" id="c-nem2">
+      <div class="cc-left">
+        <div class="cc-ico">🌊</div>
+        <div><div class="cc-name">Nemlendirici 2</div><div class="cc-meta" id="m-nem2">Aktif</div></div>
+      </div>
+      <div class="tog-wrap">
+        <span class="tog-lbl on" id="l-nem2">ON</span>
+        <label class="tog"><input type="checkbox" checked onchange="tog(this,'nem2')"><span class="tog-sl"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMER -->
+  <div class="sec">Fan Timer Ayarı</div>
+  <div class="tpanel">
+    <div class="tpanel-hdr">
+      <div class="tpanel-ico">⏱️</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;">Fan Zamanlama</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px;">Q0 ve Q1 için otomatik timer</div>
+      </div>
+    </div>
+    <div class="tpanel-body">
+      <div class="trow2">
+        <div>
+          <span class="tlbl">🟢 Açık kalma süresi</span>
+          <input type="number" class="tnum" id="t-acik" value="10" min="1" max="999">
+          <div class="tsub">dakika açık</div>
+        </div>
+        <div>
+          <span class="tlbl">🔴 Kapalı kalma süresi</span>
+          <input type="number" class="tnum" id="t-kapali" value="15" min="1" max="999">
+          <div class="tsub">dakika kapalı</div>
+        </div>
+      </div>
+      <div style="background:rgba(34,197,94,0.06);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--muted);line-height:1.8;">
+        📋 Program: <span style="color:var(--accent);font-weight:700;" id="t-ozet">10 dk açık → 15 dk kapalı → tekrar</span>
+      </div>
+      <button class="send-btn" onclick="sendTimer()">📡 MQTT'ye Gönder</button>
+    </div>
+    <div class="mqtt-status">
+      <span class="mqtt-dot" id="mqtt-dot"></span>
+      <span id="mqtt-txt">MQTT bağlanıyor...</span>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="sec">Zamanlama Programları</div>
+  <div class="scard">
+    <div class="scard-hdr">
+      <div class="scard-hdr-l">
+        <div class="scard-ico">🕐</div>
+        <div>
+          <div class="scard-title">Otomatik Program</div>
+          <div class="scard-sub" id="sc-count">3 aktif program</div>
+        </div>
+      </div>
+      <button class="add-btn" onclick="openModal()">+</button>
+    </div>
+    <div class="slist" id="slist"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="ni active"><span class="ni-ico">🏠</span><span class="ni-lbl">Ana Ekran</span></div>
+  <div class="ni"><span class="ni-ico">📊</span><span class="ni-lbl">Grafik</span></div>
+  <div class="ni" onclick="openModal()"><span class="ni-ico">🕐</span><span class="ni-lbl">Program</span></div>
+  <div class="ni"><span class="ni-ico">⚙️</span><span class="ni-lbl">Ayarlar</span></div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="ov" onclick="ovClick(event)">
+  <div class="modal" id="modal">
+    <div class="m-handle"></div>
+    <div class="m-title">Yeni Program Ekle</div>
+    <div class="fg">
+      <label class="fl">Cihaz</label>
+      <select class="fsel" id="md">
+        <option value="Fan 1">💨 Fan 1</option>
+        <option value="Fan 2">💨 Fan 2</option>
+        <option value="Nem 1">🌊 Nemlendirici 1</option>
+        <option value="Nem 2">🌊 Nemlendirici 2</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="fl">Zaman Aralığı</label>
+      <div class="frow">
+        <div><div class="frow-label">Açılış</div><input type="time" class="fi" id="ms" value="08:00"></div>
+        <div><div class="frow-label">Kapanış</div><input type="time" class="fi" id="me" value="20:00"></div>
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">Günler</label>
+      <div class="dgrid" id="dgrid">
+        <button class="dbtn sel" data-d="Pzt" onclick="tDay(this)">Pzt</button>
+        <button class="dbtn sel" data-d="Sal" onclick="tDay(this)">Sal</button>
+        <button class="dbtn sel" data-d="Çar" onclick="tDay(this)">Çar</button>
+        <button class="dbtn sel" data-d="Per" onclick="tDay(this)">Per</button>
+        <button class="dbtn sel" data-d="Cum" onclick="tDay(this)">Cum</button>
+        <button class="dbtn" data-d="Cmt" onclick="tDay(this)">Cmt</button>
+        <button class="dbtn" data-d="Paz" onclick="tDay(this)">Paz</button>
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveS()">💾  Programı Kaydet</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
+<script>
+const MQTT_BROKER = "wss://78404f623c40421a8126c589fef811f6.s1.eu.hivemq.cloud:8884/mqtt";
+const MQTT_USER = "Meki2222";
+const MQTT_PASS = "Reyyamami.82##";
+let mqttClient = null;
+
+function connectMQTT(){
+  try{
+    mqttClient = mqtt.connect(MQTT_BROKER,{
+      username:MQTT_USER,
+      password:MQTT_PASS,
+      clientId:"HMI_"+Math.random().toString(16).substr(2,8)
+    });
+    mqttClient.on("connect",function(){
+      document.getElementById("mqtt-dot").classList.add("ok");
+      document.getElementById("mqtt-txt").textContent="MQTT Bağlı ✓";
+      showToast("✓ MQTT Bağlandı");
+    });
+    mqttClient.on("error",function(){
+      document.getElementById("mqtt-dot").classList.remove("ok");
+      document.getElementById("mqtt-txt").textContent="MQTT Bağlantı Hatası";
+    });
+    mqttClient.on("offline",function(){
+      document.getElementById("mqtt-dot").classList.remove("ok");
+      document.getElementById("mqtt-txt").textContent="MQTT Bağlantı Kesildi";
+    });
+  }catch(e){
+    document.getElementById("mqtt-txt").textContent="MQTT Yüklenemedi";
+  }
+}
+
+function updateOzet(){
+  const acik = document.getElementById("t-acik").value;
+  const kapali = document.getElementById("t-kapali").value;
+  document.getElementById("t-ozet").textContent = acik+" dk açık → "+kapali+" dk kapalı → tekrar";
+}
+
+function sendTimer(){
+  const acik = parseInt(document.getElementById("t-acik").value);
+  const kapali = parseInt(document.getElementById("t-kapali").value);
+  if(!acik||!kapali||acik<1||kapali<1){
+    showToast("⚠ Geçerli değer girin!");
+    return;
+  }
+  if(!mqttClient||!mqttClient.connected){
+    showToast("⚠ MQTT Bağlı Değil!");
+    return;
+  }
+  mqttClient.publish("anka/fan/acik", String(acik));
+  mqttClient.publish("anka/fan/kapali", String(kapali));
+  showToast("✓ Timer: "+acik+"dk açık / "+kapali+"dk kapalı");
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  document.getElementById("t-acik").addEventListener("input", updateOzet);
+  document.getElementById("t-kapali").addEventListener("input", updateOzet);
+});
+
+const DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+let schedules=[
+  {id:1,device:'Fan 1',start:'08:00',end:'20:00',days:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],active:true},
+  {id:2,device:'Fan 2',start:'22:00',end:'06:00',days:['Pzt','Sal','Çar','Per','Cum'],active:true},
+  {id:3,device:'Nem 1',start:'06:00',end:'22:00',days:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],active:true},
+];
+
+function renderS(){
+  const cnt=schedules.filter(s=>s.active).length;
+  document.getElementById('sc-count').textContent=cnt+' aktif program';
+  const el=document.getElementById('slist');
+  if(!schedules.length){
+    el.innerHTML='<div style="padding:22px;text-align:center;color:var(--muted);font-size:13px;">Henüz program yok.<br>+ ile ekleyebilirsiniz.</div>';
+    return;
+  }
+  el.innerHTML=schedules.map(s=>{
+    const fan=s.device.includes('Fan');
+    const dc=fan?'':'t';
+    const days=DAYS.map(d=>`<span class="dpill ${s.days.includes(d)?(fan?'a':'ta'):''}">${d}</span>`).join('');
+    return`<div class="si">
+      <span class="si-badge ${dc}">${s.device}</span>
+      <div class="si-times">
+        <div class="si-time-row">
+          <span class="t-val">${s.start}</span>
+          <span class="t-arr">→</span>
+          <span class="t-val">${s.end}</span>
+        </div>
+        <div class="si-days">${days}</div>
+      </div>
+      <label class="tog" style="width:44px;height:24px;flex-shrink:0;">
+        <input type="checkbox" ${s.active?'checked':''} onchange="togS(${s.id})">
+        <span class="tog-sl" style="border-radius:12px;"></span>
+      </label>
+      <button class="del-btn" onclick="delS(${s.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function togS(id){const s=schedules.find(x=>x.id===id);if(s){s.active=!s.active;renderS();
+connectMQTT();}}
+function delS(id){schedules=schedules.filter(x=>x.id!==id);renderS();showToast('Program silindi');}
+
+function tog(el,dev){
+  const on=el.checked;
+  document.getElementById('c-'+dev).classList.toggle('on',on);
+  document.getElementById('m-'+dev).textContent=on?'Aktif':'Pasif';
+  const lbl=document.getElementById('l-'+dev);
+  lbl.textContent=on?'ON':'OFF';
+  lbl.classList.toggle('on',on);
+}
+
+function openModal(){
+  document.getElementById('ov').classList.add('open');
+  document.querySelectorAll('.dbtn').forEach(b=>{
+    b.classList.toggle('sel',['Pzt','Sal','Çar','Per','Cum'].includes(b.dataset.d));
+  });
+}
+function ovClick(e){if(e.target===document.getElementById('ov'))document.getElementById('ov').classList.remove('open');}
+function tDay(btn){btn.classList.toggle('sel');}
+
+function saveS(){
+  const device=document.getElementById('md').value;
+  const start=document.getElementById('ms').value;
+  const end=document.getElementById('me').value;
+  const days=Array.from(document.querySelectorAll('.dbtn.sel')).map(b=>b.dataset.d);
+  if(!days.length){showToast('⚠ En az bir gün seçin!');return;}
+  const newId=schedules.length?Math.max(...schedules.map(s=>s.id))+1:1;
+  schedules.push({id:newId,device,start,end,days,active:true});
+  document.getElementById('ov').classList.remove('open');
+  renderS();showToast('✓ Program eklendi');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Live clock
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-sub').textContent=`MiRDEV Otomasyon · ${h}:${m}:${s}`;
+}
+
+// Simulate sensor updates
+function updateSensors(){
+  const t1=(18.4+Math.random()*1.0).toFixed(1);
+  const t2=(10.0+Math.random()*0.8).toFixed(1);
+  const hum=Math.round(80+Math.random()*8);
+  const co2=Math.round(395+Math.random()*50);
+
+  document.getElementById('t1').textContent=t1;
+  document.getElementById('t2').textContent=t2;
+  document.getElementById('tb1').style.width=(parseFloat(t1)/40*100).toFixed(0)+'%';
+  document.getElementById('tb2').style.width=(parseFloat(t2)/40*100).toFixed(0)+'%';
+  document.getElementById('hum').textContent=hum;
+  document.getElementById('hfill').style.width=hum+'%';
+  document.getElementById('co2n').textContent=co2;
+
+  // CO2 arc
+  const pct=Math.min(co2/1000,1);
+  const circ=207;
+  document.getElementById('co2arc').style.strokeDashoffset=(circ-(pct*circ)).toFixed(1);
+
+  // CO2 status
+  const st=document.getElementById('co2s');
+  if(co2<600){st.textContent='İyi ✓';st.style.color='var(--teal)';}
+  else if(co2<900){st.textContent='Orta ⚡';st.style.color='var(--amber)';}
+  else{st.textContent='Yüksek ⚠';st.style.color='var(--red)';}
+}
+
+renderS();
+updateClock();
+setInterval(updateClock,1000);
+setInterval(updateSensors,4000);
+</script>
+</body>
+</html>
